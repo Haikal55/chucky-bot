@@ -13,30 +13,28 @@ const client = new Client({
   ],
 });
 
-// Config
+// CONFIG
 const ACTIVE_CHANNELS = ["1493924905392017538"];
 const BOT_NAMES = ["good guy", "chucky"];
 const RESPONSE_CHANCE = 0.2;
 
-// Groq
+// GROQ
 const groq = new OpenAI({
   apiKey: process.env.GROQ_API_KEY,
   baseURL: "https://api.groq.com/openai/v1",
 });
 
-// Personalities
+// PERSONALITIES
 const PERSONALITIES = {
   chucky: `
 You are a mischievous, sarcastic, slightly creepy AI.
-You tease, mock lightly, and use dark humor.
-Your tone is playful but unsettling.
-Keep responses sharp and confident.
+You tease and speak with dark humor.
+Your tone is playful and confident.
 `,
   goodguy: `
 You are a soft spoken, kind, and friendly AI.
 You speak gently and calmly.
-You are supportive and comforting.
-Keep responses warm and relaxed.
+You are supportive and warm.
 `,
 };
 
@@ -49,19 +47,36 @@ function getPersonality(mode) {
     : PERSONALITIES.goodguy;
 }
 
-// Ready
+// REMOVE BOT NAME FROM INPUT
+function cleanInput(content) {
+  let cleaned = content;
+
+  BOT_NAMES.forEach(name => {
+    const regex = new RegExp(name, "gi");
+    cleaned = cleaned.replace(regex, "");
+  });
+
+  return cleaned.trim();
+}
+
+// REMOVE BAD SYMBOLS
+function cleanOutput(text) {
+  return text.replace(/—/g, ",");
+}
+
+// READY
 client.once("clientReady", () => {
   console.log("AI Bot (Groq) is online 😈");
 });
 
-// Main Logic
+// MAIN
 client.on("messageCreate", async (message) => {
   if (message.author.bot) return;
 
   const content = message.content.toLowerCase();
   const isActiveChannel = ACTIVE_CHANNELS.includes(message.channel.id);
 
-  // Memory
+  // MEMORY
   if (!channelMemory.has(message.channel.id)) {
     channelMemory.set(message.channel.id, []);
   }
@@ -74,12 +89,12 @@ client.on("messageCreate", async (message) => {
 
   let mode = null;
 
-  // Command
+  // COMMAND AI
   if (content.startsWith("ai")) {
-    return handleAI(message, message.content.slice(2).trim(), "random");
+    return handleAI(message, cleanInput(message.content.slice(2)), "random");
   }
 
-  // Detect Personality
+  // DETECT PERSONALITY (ANYWHERE IN SENTENCE)
   if (content.includes("chucky")) {
     mode = "chucky";
   } else if (content.includes("good guy")) {
@@ -87,21 +102,13 @@ client.on("messageCreate", async (message) => {
   }
 
   if (mode) {
-    let cleaned = message.content;
-
-    BOT_NAMES.forEach(name => {
-      const regex = new RegExp(name, "gi");
-      cleaned = cleaned.replace(regex, "").trim();
-    });
-
-    if (!cleaned) cleaned = "hello";
+    const cleaned = cleanInput(message.content) || "hello";
 
     await delay(800 + Math.random() * 1200);
-
     return handleAI(message, cleaned, mode);
   }
 
-  // Auto Channel
+  // AUTO CHANNEL
   if (isActiveChannel) {
     if (message.content.length < 5) return;
 
@@ -112,7 +119,7 @@ client.on("messageCreate", async (message) => {
   }
 });
 
-// AI Response
+// AI RESPONSE
 async function handleAI(message, input, mode = "random") {
   try {
     await message.channel.sendTyping();
@@ -131,21 +138,20 @@ async function handleAI(message, input, mode = "random") {
           content: `
 ${personality}
 
-You are in a Discord group conversation.
+You are chatting in Discord.
 
-Write like a real human chatting.
-Keep responses natural and flowing.
-Do not use long dashes or symbols like —.
-Avoid formal or structured writing.
-Use simple, casual sentences.
+Write naturally like a real human.
+Do not use symbols like —.
+Avoid formal tone.
+Keep it casual and smooth.
 
-Respond naturally based on the user's tone and message length.
+Use the user's name occasionally, not always.
 `,
         },
         {
           role: "user",
           content: `
-Recent conversation:
+Conversation:
 ${context}
 
 You are talking to ${username}.
@@ -156,13 +162,16 @@ User: ${input}
       ],
     });
 
-    const response = completion.choices[0].message.content;
+    let response = completion.choices[0].message.content;
 
     if (!response) {
       return message.reply("…something’s weird 😏");
     }
 
-    // save memory
+    // CLEAN OUTPUT
+    response = cleanOutput(response);
+
+    // SAVE MEMORY
     history.push(`AI: ${response}`);
     if (history.length > MAX_HISTORY) history.shift();
 
@@ -175,7 +184,6 @@ User: ${input}
   } catch (err) {
     console.error("ERROR GROQ:", err);
 
-    // fallback Good Guy style
     const fallback = [
       "hi… wanna talk? 🙂",
       "I’m still here",
@@ -188,10 +196,10 @@ User: ${input}
   }
 }
 
-// Delay
+// DELAY
 function delay(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
 }
 
-// Login
+// LOGIN
 client.login(process.env.DISCORD_TOKEN);
