@@ -123,18 +123,6 @@ async function handleAI(message, input, mode = "random") {
 
     const personality = getPersonality(mode);
 
-    // const wordCount = input.split(/\s+/).length;
-
-    // let styleInstruction = "";
-
-    // if (wordCount < 8) {
-    //   styleInstruction = "Reply under 8 words.";
-    // } else if (wordCount < 20) {
-    //   styleInstruction = "Reply in 1-2 sentences.";
-    // } else {
-    //   styleInstruction = "Reply more detailed.";
-    // }
-
     const completion = await groq.chat.completions.create({
       model: "openai/gpt-oss-20b",
       messages: [
@@ -161,8 +149,6 @@ Recent conversation:
 ${context}
 
 You are talking to ${username}.
-
-${styleInstruction}
 
 User: ${input}
 `,
