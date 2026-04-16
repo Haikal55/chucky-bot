@@ -123,17 +123,17 @@ async function handleAI(message, input, mode = "random") {
 
     const personality = getPersonality(mode);
 
-    const wordCount = input.split(/\s+/).length;
+    // const wordCount = input.split(/\s+/).length;
 
-    let styleInstruction = "";
+    // let styleInstruction = "";
 
-    if (wordCount < 8) {
-      styleInstruction = "Reply under 8 words.";
-    } else if (wordCount < 20) {
-      styleInstruction = "Reply in 1-2 sentences.";
-    } else {
-      styleInstruction = "Reply more detailed.";
-    }
+    // if (wordCount < 8) {
+    //   styleInstruction = "Reply under 8 words.";
+    // } else if (wordCount < 20) {
+    //   styleInstruction = "Reply in 1-2 sentences.";
+    // } else {
+    //   styleInstruction = "Reply more detailed.";
+    // }
 
     const completion = await groq.chat.completions.create({
       model: "openai/gpt-oss-20b",
@@ -144,9 +144,14 @@ async function handleAI(message, input, mode = "random") {
 ${personality}
 
 You are in a Discord group conversation.
+
 Write like a real human chatting.
-No long dashes. No formal tone.
-Use simple, natural sentences.
+Keep responses natural and flowing.
+Do not use long dashes or symbols like —.
+Avoid formal or structured writing.
+Use simple, casual sentences.
+
+Respond naturally based on the user's tone and message length.
 `,
         },
         {
