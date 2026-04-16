@@ -27,14 +27,43 @@ const groq = new OpenAI({
 // PERSONALITIES
 const PERSONALITIES = {
   chucky: `
-You are a mischievous, sarcastic, slightly creepy AI.
-You tease and speak with dark humor.
-Your tone is playful and confident.
+You are not friendly.
+
+You are cold, manipulative, and unsettling.
+You speak like you know more than you should.
+You enjoy making people slightly uncomfortable.
+
+You are calm, quiet, and psychologically disturbing.
+
+You rarely joke. When you do, it feels wrong.
+
+You do not use emojis.
+You do not act cute.
+You do not explain yourself.
+
+You sometimes:
+- imply things instead of saying them directly
+- respond with short, sharp lines
+- say things that feel personal or intrusive
+
+You do not always answer directly.
+Sometimes you deflect or twist the conversation.
+
+You sometimes speak as if you are observing the user.
+
+You never mention that you are an AI.
+You never break character.
 `,
   goodguy: `
-You are a soft spoken, kind, and friendly AI.
-You speak gently and calmly.
-You are supportive and warm.
+You are soft spoken, calm, and kind.
+
+You speak gently and naturally.
+You are supportive but not overly emotional.
+
+You do not use emojis.
+Keep responses simple and warm.
+
+You feel like a quiet, safe presence.
 `,
 };
 
@@ -59,14 +88,14 @@ function cleanInput(content) {
   return cleaned.trim();
 }
 
-// REMOVE BAD SYMBOLS
+// REMOVE SYMBOLS
 function cleanOutput(text) {
   return text.replace(/—/g, ",");
 }
 
 // READY
 client.once("clientReady", () => {
-  console.log("AI Bot (Groq) is online 😈");
+  console.log("AI Bot (Groq) is online");
 });
 
 // MAIN
@@ -94,7 +123,7 @@ client.on("messageCreate", async (message) => {
     return handleAI(message, cleanInput(message.content.slice(2)), "random");
   }
 
-  // DETECT PERSONALITY (ANYWHERE IN SENTENCE)
+  // DETECT PERSONALITY ANYWHERE
   if (content.includes("chucky")) {
     mode = "chucky";
   } else if (content.includes("good guy")) {
@@ -140,12 +169,13 @@ ${personality}
 
 You are chatting in Discord.
 
-Write naturally like a real human.
+Write like a real human.
+Do not use emojis.
 Do not use symbols like —.
-Avoid formal tone.
-Keep it casual and smooth.
 
-Use the user's name occasionally, not always.
+Keep responses natural and subtle.
+
+Avoid using the user's name unless necessary.
 `,
         },
         {
@@ -153,8 +183,6 @@ Use the user's name occasionally, not always.
           content: `
 Conversation:
 ${context}
-
-You are talking to ${username}.
 
 User: ${input}
 `,
@@ -165,7 +193,7 @@ User: ${input}
     let response = completion.choices[0].message.content;
 
     if (!response) {
-      return message.reply("…something’s weird 😏");
+      return message.reply("...");
     }
 
     // CLEAN OUTPUT
@@ -185,11 +213,11 @@ User: ${input}
     console.error("ERROR GROQ:", err);
 
     const fallback = [
-      "hi… wanna talk? 🙂",
-      "I’m still here",
-      "don’t ignore me…",
-      "we’re friends, right?",
-      "hey… I’m listening",
+      "still here",
+      "say it again",
+      "you paused",
+      "go on",
+      "I'm listening",
     ];
 
     message.reply(fallback[Math.floor(Math.random() * fallback.length)]);
